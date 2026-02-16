@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home - Real Estate Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+        }
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 40px;
+            text-align: center;
+        }
+        .dashboard-links {
+            margin-top: 30px;
+        }
+        .dashboard-links a {
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="welcome-card">
+            <h1>🏠 Welcome to Real Estate Management</h1>
+            <h3 class="text-muted">Hello, <span th:text="${#authentication.name}">User</span>!</h3>
+            
+            <div class="dashboard-links">
+                <!-- Role-based navigation -->
+                <div sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin/dashboard}" class="btn btn-primary btn-lg">Admin Dashboard</a>
+                </div>
+                <div sec:authorize="hasRole('SELLER')">
+                    <a th:href="@{/seller/dashboard}" class="btn btn-success btn-lg">Seller Dashboard</a>
+                </div>
+                <div sec:authorize="hasRole('BUYER')">
+                    <a th:href="@{/buyer/dashboard}" class="btn btn-info btn-lg">Buyer Dashboard</a>
+                </div>
+                
+                <br><br>
+                <a th:href="@{/custom-logout}" class="btn btn-danger">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

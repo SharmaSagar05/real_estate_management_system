@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        /* Modern Glass Navbar */
+        .glass-navbar {
+            background: rgba(255, 255, 255, 0.1) !important;
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-navbar .navbar-brand {
+            color: #fff !important;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .glass-navbar .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 0 4px;
+            padding: 8px 16px !important;
+        }
+        
+        .glass-navbar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff !important;
+            transform: translateY(-2px);
+        }
+        
+        .glass-navbar .navbar-text {
+            color: rgba(255, 255, 255, 0.95) !important;
+        }
+        
+        .glass-navbar .btn-outline-light {
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-navbar .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar Fragment -->
+    <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark glass-navbar">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-building"></i> Real Estate Management
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    
+                    <!-- Admin Menu -->
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/dashboard}">
+                            <i class="bi bi-speedometer2"></i> Admin Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/properties}">
+                            <i class="bi bi-gear"></i> Manage Properties
+                        </a>
+                    </li>
+                    
+                    <!-- Seller Menu -->
+                    <li class="nav-item" sec:authorize="hasRole('SELLER')">
+                        <a class="nav-link" th:href="@{/seller/dashboard}">
+                            <i class="bi bi-speedometer2"></i> Seller Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('SELLER')">
+                        <a class="nav-link" th:href="@{/seller/properties}">
+                            <i class="bi bi-building"></i> My Properties
+                        </a>
+                    </li>
+                    
+                    <!-- Buyer Menu -->
+                    <li class="nav-item" sec:authorize="hasRole('BUYER')">
+                        <a class="nav-link" th:href="@{/buyer/dashboard}">
+                            <i class="bi bi-speedometer2"></i> Buyer Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('BUYER')">
+                        <a class="nav-link" th:href="@{/buyer/home}">
+                            <i class="bi bi-search"></i> Browse Properties
+                        </a>
+                    </li>
+                    
+                    <!-- User Info -->
+                    <li class="nav-item">
+                        <span class="nav-link text-white">
+                            <i class="bi bi-person-circle"></i> 
+                            <span sec:authentication="name">User</span>
+                        </span>
+                    </li>
+                    
+                    <!-- Logout -->
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" style="display: inline; margin: 0;">
+                            <button type="submit" class="btn btn-outline-light btn-sm" style="margin-top: 8px;">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>

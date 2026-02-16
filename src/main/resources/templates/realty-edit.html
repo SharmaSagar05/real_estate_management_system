@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Realty</title>
+</head>
+<body>
+<h2>Edit Realty</h2>
+
+<form th:action="@{'/realty/update/' + ${realty.id}}" method="post" th:object="${realty}">
+    <label>Title:</label>
+    <input type="text" th:field="*{title}" /><br/><br/>
+
+    <label>Price (USD):</label>
+    <input type="number" th:field="*{priceUsd}" step="0.01"/><br/><br/>
+
+    <label>Area (sq. meters):</label>
+    <input type="number" th:field="*{area}" step="0.01"/><br/><br/>
+
+    <label>Comments:</label>
+    <textarea th:field="*{comments}"></textarea><br/><br/>
+
+    <label>Realty Type:</label>
+    <select name="realtyTypeId">
+        <option th:each="type : ${realtyTypes}"
+                th:value="${type.id}"
+                th:text="${type.name}"
+                th:selected="${realty.realtyType != null} ? ${type.id} == ${realty.realtyType.id} : false">
+        </option>
+    </select><br/><br/>
+
+    <label>Offer Type:</label>
+    <select name="realtyOfferTypeId">
+        <option th:each="offer : ${realtyOfferTypes}"
+                th:value="${offer.id}"
+                th:text="${offer.name}"
+                th:selected="${realty.realtyOfferType != null} ? ${offer.id} == ${realty.realtyOfferType.id} : false">
+        </option>
+    </select><br/><br/>
+
+    <button type="submit">Update</button>
+</form>
+
+<a th:href="@{/realty}">Back to List</a>
+</body>
+</html>
+

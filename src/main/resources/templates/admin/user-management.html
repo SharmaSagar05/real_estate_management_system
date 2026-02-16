@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Management - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .page-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page-header h2 {
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table {
+            color: #fff;
+        }
+        
+        .table thead {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .table tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-primary {
+            background: rgba(13, 110, 253, 0.4);
+            border: 1px solid rgba(13, 110, 253, 0.6);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-primary:hover {
+            background: rgba(13, 110, 253, 0.6);
+        }
+        
+        .btn-warning {
+            background: rgba(255, 193, 7, 0.4);
+            border: 1px solid rgba(255, 193, 7, 0.6);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-danger {
+            background: rgba(220, 53, 69, 0.4);
+            border: 1px solid rgba(220, 53, 69, 0.6);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-success {
+            background: rgba(25, 135, 84, 0.4);
+            border: 1px solid rgba(25, 135, 84, 0.6);
+            backdrop-filter: blur(10px);
+        }
+        
+        .badge {
+            backdrop-filter: blur(10px);
+        }
+        
+        .alert {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="fragments/header :: navbar"></div>
+
+    <div class="container mt-4">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2><i class="bi bi-people"></i> User Management</h2>
+            <p class="text-white mb-0">Manage all users - View, Block, Unblock, and Delete</p>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Add New User Button -->
+        <div class="mb-3">
+            <a th:href="@{/admin/users/add}" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> Add New User
+            </a>
+            <a th:href="@{/admin/dashboard}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Users Table -->
+        <div class="card">
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(users)}" class="alert alert-info">
+                    No users found in the system.
+                </div>
+
+                <div th:if="${!#lists.isEmpty(users)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Created On</th>
+                                <th>Special Access</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${users}">
+                                <td th:text="${user.id}">1</td>
+                                <td th:text="${user.username}">username</td>
+                                <td>
+                                    <span class="badge" 
+                                          th:classappend="${user.role == 'ADMIN'} ? 'bg-danger' : (${user.role == 'SELLER'} ? 'bg-primary' : 'bg-success')"
+                                          th:text="${user.role}">ROLE</span>
+                                </td>
+                                <td>
+                                    <span th:if="${user.blocked}" class="badge bg-danger">
+                                        <i class="bi bi-lock"></i> Blocked
+                                    </span>
+                                    <span th:unless="${user.blocked}" class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Active
+                                    </span>
+                                </td>
+                                <td th:text="${user.createdOn != null ? #dates.format(user.createdOn, 'yyyy-MM-dd') : 'N/A'}">2024-01-01</td>
+                                <td>
+                                    <span th:if="${user.role == 'ADMIN'}" class="badge bg-warning text-dark">
+                                        <i class="bi bi-key"></i> Admin Pass: 1381
+                                    </span>
+                                    <span th:unless="${user.role == 'ADMIN'}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <!-- Block/Unblock Button -->
+                                    <form th:if="${!user.blocked}" th:action="@{/admin/users/block/{id}(id=${user.id})}" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Are you sure you want to block this user?')">
+                                            <i class="bi bi-lock"></i> Block
+                                        </button>
+                                    </form>
+                                    <form th:if="${user.blocked}" th:action="@{/admin/users/unblock/{id}(id=${user.id})}" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="bi bi-unlock"></i> Unblock
+                                        </button>
+                                    </form>
+                                    
+                                    <!-- Delete Button -->
+                                    <form th:action="@{/admin/users/delete/{id}(id=${user.id})}" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this user? This action cannot be undone!')">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Box -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="text-white"><i class="bi bi-info-circle"></i> Admin Information</h5>
+                <ul class="text-white">
+                    <li><strong>Admin Special Password:</strong> 1381 (Required for admin login)</li>
+                    <li><strong>Block User:</strong> Prevents user from logging in</li>
+                    <li><strong>Delete User:</strong> Permanently removes user and all their data</li>
+                    <li><strong>Note:</strong> Passwords are encrypted in the database for security</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

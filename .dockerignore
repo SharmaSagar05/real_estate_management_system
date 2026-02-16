@@ -1,0 +1,11 @@
+.git
+.gitignore
+.gradle
+.idea
+.settings
+.classpath
+.project
+bin
+build
+*.md
+*.sql

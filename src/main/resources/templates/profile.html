@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+        table { margin: 0 auto; border-collapse: collapse; width: 50%; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        a { display: inline-block; margin: 15px; padding: 10px 20px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 5px; }
+        a.logout { background-color: #f44336; }
+    </style>
+</head>
+<body>
+    <h1>My Profile</h1>
+
+    <table>
+        <tr>
+            <th>Username:</th>
+            <td th:text="${#authentication.name}">User</td>
+        </tr>
+        <tr>
+            <th>Authorities:</th>
+            <td th:text="${#authentication.authorities}">ROLE_USER</td>
+        </tr>
+        <tr>
+            <th>Account Status:</th>
+            <td>Active</td>
+        </tr>
+        <!-- You can add more fields like email, created date if your User entity has them -->
+    </table>
+
+    <div style="margin-top:20px;">
+        <a th:href="@{/home}">Dashboard</a>
+        <a th:href="@{/realty}">Manage Realty Properties</a>
+        <a th:href="@{/custom-logout}" class="logout">Logout</a>
+    </div>
+</body>
+</html>

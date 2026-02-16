@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buyer Dashboard - Real Estate Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+            padding: 20px !important;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card-header h5 {
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .property-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .property-card .card-title {
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .property-card .card-text {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .property-card .card-text strong {
+            color: #fff;
+        }
+        
+        .table {
+            color: #fff;
+        }
+        
+        .table thead {
+            background: rgba(255, 255, 255, 0.15);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .table tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .badge-pending {
+            background: rgba(255, 193, 7, 0.4);
+            border: 1px solid rgba(255, 193, 7, 0.6);
+        }
+        
+        .badge-approved {
+            background: rgba(40, 167, 69, 0.4);
+            border: 1px solid rgba(40, 167, 69, 0.6);
+        }
+        
+        .badge-rejected {
+            background: rgba(220, 53, 69, 0.4);
+            border: 1px solid rgba(220, 53, 69, 0.6);
+        }
+        
+        .btn-primary {
+            background: rgba(13, 110, 253, 0.4);
+            border: 1px solid rgba(13, 110, 253, 0.6);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-primary:hover {
+            background: rgba(13, 110, 253, 0.6);
+            border-color: rgba(13, 110, 253, 0.8);
+        }
+        
+        .alert {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Modal styling */
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        
+        /* Ensure modal shows above backdrop */
+        .modal {
+            z-index: 1055 !important;
+        }
+        
+        .modal-backdrop {
+            z-index: 1050 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="fragments/header :: navbar"></div>
+
+    <div class="container mt-4">
+        <!-- Statistics Cards -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-card text-white">
+                    <i class="bi bi-file-earmark-text fs-1"></i>
+                    <h3 th:text="${totalRequests}">0</h3>
+                    <p>My Requests</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-white">
+                    <i class="bi bi-clock-history fs-1"></i>
+                    <h3 th:text="${pendingRequests}">0</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-white">
+                    <i class="bi bi-check-circle fs-1"></i>
+                    <h3 th:text="${approvedRequests}">0</h3>
+                    <p>Approved</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Properties -->
+        <div class="card">
+            <div class="card-header text-white">
+                <h5><i class="bi bi-building"></i> Browse Available Properties</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(properties)}" class="alert alert-info">
+                    No properties available at the moment.
+                </div>
+                
+                <div th:if="${!#lists.isEmpty(properties)}" class="row">
+                    <div class="col-md-6 mb-3" th:each="property : ${properties}">
+                        <div class="card property-card">
+                            <div class="card-body">
+                                <h5 class="card-title" th:text="${property.title}">Property Title</h5>
+                                <p class="card-text">
+                                    <strong>Price:</strong> <span class="text-success" th:text="'$' + ${#numbers.formatDecimal(property.priceUsd, 0, 'COMMA', 2, 'POINT')}">$100,000</span><br>
+                                    <strong>Area:</strong> <span th:text="${property.area} + ' sqm'">100 sqm</span><br>
+                                    <strong>Type:</strong> <span th:text="${property.realtyType?.name}">House</span><br>
+                                    <strong>Offer:</strong> <span th:text="${property.realtyOfferType?.name}">Sale</span>
+                                </p>
+                                <button type="button" class="btn btn-primary btn-sm" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#requestModal"
+                                        th:data-property-id="${property.id}"
+                                        th:data-property-title="${property.title}">
+                                    <i class="bi bi-send"></i> Send Request
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Requests -->
+        <div class="card mt-4">
+            <div class="card-header text-white">
+                <h5><i class="bi bi-list-check"></i> My Requests</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle"></i> Request submitted successfully!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <div th:if="${#lists.isEmpty(requests)}" class="alert alert-info">
+                    You haven't submitted any requests yet.
+                </div>
+                
+                <div th:if="${!#lists.isEmpty(requests)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Property</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="request : ${requests}">
+                                <td th:text="${request.id}">1</td>
+                                <td th:text="${request.realty.title}">Property Title</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${request.requestType}">VISIT</span>
+                                </td>
+                                <td th:text="${#dates.format(request.requestDate, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                                <td>
+                                    <span th:classappend="${request.status.name() == 'PENDING'} ? 'badge-pending' : (${request.status.name() == 'APPROVED'} ? 'badge-approved' : 'badge-rejected')"
+                                          class="badge" th:text="${request.status}">PENDING</span>
+                                </td>
+                                <td th:text="${request.comments ?: 'N/A'}">Comments</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Request Modal (Reused for all properties) -->
+    <div class="modal fade" id="requestModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Send Request for Property</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="requestForm" th:action="@{/buyer/request}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="realtyId" id="realtyId">
+                        <div class="mb-3">
+                            <label class="form-label">Request Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="requestType" required>
+                                <option value="">Select request type</option>
+                                <option value="VISIT">Schedule a Visit</option>
+                                <option value="PURCHASE">Purchase Inquiry</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Comments (Optional)</label>
+                            <textarea class="form-control" name="comments" rows="3" 
+                                      placeholder="Add any additional information..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Use Bootstrap modal event to set property details when modal is about to show
+        document.addEventListener('DOMContentLoaded', function() {
+            const requestModal = document.getElementById('requestModal');
+            
+            if (requestModal) {
+                requestModal.addEventListener('show.bs.modal', function(event) {
+                    // Button that triggered the modal
+                    const button = event.relatedTarget;
+                    
+                    // Extract info from data-* attributes
+                    const propertyId = button.getAttribute('data-property-id');
+                    const propertyTitle = button.getAttribute('data-property-title');
+                    
+                    // Update the modal's content
+                    document.getElementById('realtyId').value = propertyId;
+                    requestModal.querySelector('.modal-title').textContent = 'Send Request for ' + propertyTitle;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

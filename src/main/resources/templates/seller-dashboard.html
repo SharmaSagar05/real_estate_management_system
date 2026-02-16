@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seller Dashboard - Real Estate Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+            padding: 20px !important;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card-header h5 {
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .table {
+            color: #fff;
+        }
+        
+        .table thead {
+            background: rgba(255, 255, 255, 0.15);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .table tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .badge-pending {
+            background: rgba(255, 193, 7, 0.4);
+            border: 1px solid rgba(255, 193, 7, 0.6);
+        }
+        
+        .badge-approved {
+            background: rgba(40, 167, 69, 0.4);
+            border: 1px solid rgba(40, 167, 69, 0.6);
+        }
+        
+        .badge-rejected {
+            background: rgba(220, 53, 69, 0.4);
+            border: 1px solid rgba(220, 53, 69, 0.6);
+        }
+        
+        .btn-success, .btn-danger {
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .alert {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+        
+        .text-muted {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="fragments/header :: navbar"></div>
+
+    <div class="container mt-4">
+        <!-- Statistics Cards -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-card text-white">
+                    <i class="bi bi-building fs-1"></i>
+                    <h3 th:text="${totalProperties}">0</h3>
+                    <p>My Properties</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-white">
+                    <i class="bi bi-file-earmark-text fs-1"></i>
+                    <h3 th:text="${totalRequests}">0</h3>
+                    <p>Total Requests</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-white">
+                    <i class="bi bi-clock-history fs-1"></i>
+                    <h3 th:text="${pendingRequests}">0</h3>
+                    <p>Pending Requests</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Properties -->
+        <div class="card">
+            <div class="card-header text-white">
+                <h5><i class="bi bi-building"></i> My Properties</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(properties)}" class="alert alert-info">
+                    You haven't listed any properties yet.
+                </div>
+                
+                <div th:if="${!#lists.isEmpty(properties)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Price (USD)</th>
+                                <th>Area (sqm)</th>
+                                <th>Type</th>
+                                <th>Created On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="property : ${properties}">
+                                <td th:text="${property.id}">1</td>
+                                <td th:text="${property.title}">Property Title</td>
+                                <td th:text="'$' + ${#numbers.formatDecimal(property.priceUsd, 0, 'COMMA', 2, 'POINT')}">$100,000</td>
+                                <td th:text="${property.area}">100</td>
+                                <td th:text="${property.realtyType?.name}">House</td>
+                                <td th:text="${#dates.format(property.createdOn, 'yyyy-MM-dd')}">2024-01-01</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Requests for My Properties -->
+        <div class="card mt-4">
+            <div class="card-header text-white">
+                <h5><i class="bi bi-list-check"></i> Requests for My Properties</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(requests)}" class="alert alert-info">
+                    No requests found for your properties.
+                </div>
+                
+                <div th:if="${!#lists.isEmpty(requests)}" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Property</th>
+                                <th>Buyer</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="request : ${requests}">
+                                <td th:text="${request.id}">1</td>
+                                <td th:text="${request.realty.title}">Property Title</td>
+                                <td th:text="${request.buyer.username}">Buyer Name</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${request.requestType}">VISIT</span>
+                                </td>
+                                <td th:text="${#dates.format(request.requestDate, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                                <td>
+                                    <span th:classappend="${request.status.name() == 'PENDING'} ? 'badge-pending' : (${request.status.name() == 'APPROVED'} ? 'badge-approved' : 'badge-rejected')"
+                                          class="badge" th:text="${request.status}">PENDING</span>
+                                </td>
+                                <td>
+                                    <form th:if="${request.status.name() == 'PENDING'}" th:action="@{/request/approve/{id}(id=${request.id})}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="bi bi-check-circle"></i> Approve
+                                        </button>
+                                    </form>
+                                    <form th:if="${request.status.name() == 'PENDING'}" th:action="@{/request/reject/{id}(id=${request.id})}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-x-circle"></i> Reject
+                                        </button>
+                                    </form>
+                                    <span th:if="${request.status.name() != 'PENDING'}" class="text-muted">
+                                        <i class="bi bi-lock"></i> Processed
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
